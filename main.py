@@ -86,7 +86,7 @@ def adatokFeldolgozasa(adatSorok, evszamTuple):
 
     # Mérési adatok tisztítása
     # A .csv fájl adatainak sajátossága, hogy amikor egy bizonyos évben egy bizonyos adat hiányzik azt a 
-    # fájlban .. karakterekkel van jelezve. Ezeket None értékkel helyettesítem.
+    # fájlban .. karakterekkel van jelezve (Piaci, egyéb, nem bolti sor). Ezeket None értékkel helyettesítem.
 
     for ertek in meresek:
       ertek = ertek.strip() # egyben strip() függvénnyel eltávolítjuk az esetleges szóközöket a mezők elejéről és végéről. A dokumentumot megismerve erre lépten-nyomon szükség van, úgyhogy az eddigiekben is alkalmaztam.
@@ -117,7 +117,6 @@ def adatokFeldolgozasa(adatSorok, evszamTuple):
 
 
 def vonalDiagram(header, uzletAdatok):
-
     uzlettipus, x, y = uzletAdatok
 
     plt.figure(figsize=(12, 6))
@@ -130,8 +129,28 @@ def vonalDiagram(header, uzletAdatok):
     plt.ylabel("Forgalom (millió Ft)")
 
     plt.grid(True)
-
     plt.show()
+
+
+def pontDiagram(header, uzletAdatok):
+    uzlettipus, x, y = uzletAdatok
+
+    plt.figure(figsize=(12, 6))
+
+    plt.scatter(x, y)
+
+    plt.title(header + "\n" + uzlettipus)
+
+    plt.xlabel("Év")
+    plt.ylabel("Forgalom (millió Ft)")
+
+    plt.grid(True)
+    plt.show()
+
+
+#***************************
+#*          Main           *
+#***************************
 
 
 def main():
@@ -143,7 +162,7 @@ def main():
 
   header, adatok = adatBetoltes(adatFajl)
 
-  vonalDiagram(header, adatok[14])
+  pontDiagram(header, adatok[14])
 
 
 
