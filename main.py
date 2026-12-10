@@ -1,8 +1,14 @@
 adatFajlUtvonal = "data.csv"
 
+
+#**********************
+#*   Fájlműveletek    *
+#**********************
+
+
 def adatFajlBeolvasas(utvonal):
   try: 
-    return open(utvonal, "r", encoding="cp1250") # utf8-ra számítottam
+    return open(utvonal, "r", encoding="cp1250")
   except FileNotFoundError: # Fájl nem található hiba kezelése.
     print("A fájl nem található.")
   except: # Minden más hiba kezelése.
@@ -25,12 +31,95 @@ def abszolutUtvonal():
   adatFajlBeolvasas(utvonal)
 
 
+#***********************
+#* Adatok feldolgozása *
+#***********************
+
+
+def adatBetoltes(adatFajl):
+  sorok = adatFajl.readlines()
+
+  print("A beolvasott adat-struktúra típusa: ", type(sorok))
+  print("Sorok száma: ", len(sorok))
+
+  print("Nyers adatok:")
+  for sor in sorok:
+    print(sor)
+  
+  # Statisztika címe
+  header = sorok[0].split(";")[0].strip() 
+  
+  # Évszámok kinyerése
+  evszamTuple = evszamokKinyerese(sorok[1]) # Mivel nem változik futásidőben: tuple.
+
+  # Adatok feldolgozása
+  adatok = adatokFeldolgozasa(sorok[2:], evszamTuple)  # Slice-oljuk az első két sort amit már korábban kezeltünk.
+
+  return header, adatok
+
+
+def evszamokKinyerese(evszamSor):
+  evszamok = evszamSor.strip().split(";")
+
+  evszamok = evszamok[1:] # 1. oszlop nevének (Üzlettípus) törlése.
+
+  evszamLista = []
+
+  for ev in evszamok:
+    evszamLista.append(int(ev))
+
+  return tuple(evszamLista)
+
+
+def adatokFeldolgozasa(adatSorok, evszamTuple):
+  adatok = []
+
+  for sor in adatSorok:
+    mezok = sor.strip().split(";")
+
+    uzlettipus = mezok[0].strip() # Az üzlettípus kinyerése az első oszlopból.
+    meresek = mezok[1:]
+
+    meresLista = []
+
+    # Mérési adatok tisztítása
+    # A .csv fájl adatainak sajátossága, hogy amikor egy bizonyos évben egy bizonyos adat hiányzik azt a 
+    # fájlban .. karakterekkel van jelezve. Ezeket None értékkel helyettesítem.
+
+    for ertek in meresek:
+      ertek = ertek.strip() # egyben strip() függvénnyel eltávolítjuk az esetleges szóközöket a mezők elejéről és végéről. A dokumentumot megismerve erre lépten-nyomon szükség van, úgyhogy az eddigiekben is alkalmaztam.
+
+      if ertek == "..":
+        meresLista.append(None)
+      else:
+        ertek = ertek.replace(" ", "") # A doksiban szóközzel vannak elválasztva az ezresek. Ezeket kiveszem, és úgy alakítom integerré.
+        meresLista.append(int(ertek))
+
+    meresTuple = tuple(meresLista)
+
+    # Adatszerkezetek létrehozása
+    uzletAdatok = (
+      uzlettipus,
+      evszamTuple,
+      meresTuple
+    )
+
+    adatok.append(uzletAdatok)
+
+  return tuple(adatok)
+
+
 def main():
   adatFajl = adatFajlBeolvasas(adatFajlUtvonal)
   while adatFajl is None:
     adatFajl = abszolutUtvonal()
 
   print("A fájl sikeresen beolvasva.")
+
+  header, adatok = adatBetoltes(adatFajl)
+
+  print(header)
+  print(adatok)
 
 
 if __name__ == "__main__":
