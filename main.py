@@ -1,3 +1,5 @@
+import matplotlib.pyplot as plt
+
 adatFajlUtvonal = "data.csv"
 
 
@@ -109,6 +111,29 @@ def adatokFeldolgozasa(adatSorok, evszamTuple):
   return tuple(adatok)
 
 
+#***************************
+#*        Diagramok        *
+#***************************
+
+
+def vonalDiagram(header, uzletAdatok):
+
+    uzlettipus, x, y = uzletAdatok
+
+    plt.figure(figsize=(12, 6))
+
+    plt.plot(x, y)
+
+    plt.title(header + "\n" + uzlettipus)
+
+    plt.xlabel("Év")
+    plt.ylabel("Forgalom (millió Ft)")
+
+    plt.grid(True)
+
+    plt.show()
+
+
 def main():
   adatFajl = adatFajlBeolvasas(adatFajlUtvonal)
   while adatFajl is None:
@@ -118,8 +143,8 @@ def main():
 
   header, adatok = adatBetoltes(adatFajl)
 
-  print(header)
-  print(adatok)
+  vonalDiagram(header, adatok[14])
+
 
 
 if __name__ == "__main__":
