@@ -131,8 +131,13 @@ def vonalDiagram(header, uzletAdatok):
     plt.show()
 
 
-def pontDiagram(header, uzletAdatok):
+def pontDiagram(header, uzletAdatok):  
     uzlettipus, x, y = uzletAdatok
+
+    # A hiányzó adatokat None értékkel helyettesítettem az adatokFeldolgozasa() függvényben.
+    # a vonalDiagramot nem, de pontDiagramot és a statistics könyvtár liner_regression() függvényét hibára futtatja.
+    # Úgyhogy ki kell szűrni ezeket.
+    x, y = hianyzoAdatokSzurese(x, y) 
 
     # Lineáris regresszió
     meredekseg, tengelymetszet = statistics.linear_regression(x, y)
@@ -158,6 +163,19 @@ def pontDiagram(header, uzletAdatok):
     plt.legend() # jelmagyarázat kirajzolás
     plt.grid(True)
     plt.show()
+
+
+def hianyzoAdatokSzurese(x, y):
+  xLista = []
+  yLista = []
+
+  for i in range(len(y)):
+    if y[i] is not None:
+      xLista.append(x[i])
+      yLista.append(y[i])
+
+  return tuple(xLista), tuple(yLista)
+
 
 #***************************
 #*          Menü           *
