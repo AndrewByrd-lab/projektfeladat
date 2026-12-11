@@ -10,6 +10,7 @@ adatFajlUtvonal = "data.csv"
 
 
 def adatFajlBeolvasas(utvonal):
+  print("Forrásfájl beolvasása...")
   try: 
     return open(utvonal, "r", encoding="cp1250")
   except FileNotFoundError: # Fájl nem található hiba kezelése.
@@ -22,10 +23,10 @@ def adatFajlBeolvasas(utvonal):
 
 def abszolutUtvonal():
   print("Kérem adja meg a file abszolút útvonalát.")
-  print("Kilépéshez írja be, hogy 'exit'.")
+  print("Kilépéshez írja be, hogy 'q'.")
   print("Példa: C:\\Projektfeladatok\\Madaras_Andras-IDDLNU\\data.csv")
   utvonal = input()
-  if utvonal == "exit": # Forced kilépés.
+  if utvonal == "q": # Forced kilépés.
     exit(-1)
   
   if utvonal[-4:] != ".csv": # Ha csak a tartalmazó mappa útvonalát adja meg a user, akkor a progi hozzáteszi a fájl nevét.
@@ -42,12 +43,9 @@ def abszolutUtvonal():
 def adatBetoltes(adatFajl):
   sorok = adatFajl.readlines()
 
-  print("A beolvasott adat-struktúra típusa: ", type(sorok))
-  print("Sorok száma: ", len(sorok))
-
-  print("Nyers adatok:")
-  for sor in sorok:
-    print(sor)
+  # print("Nyers adatok:")
+  # for sor in sorok:
+  #   print(sor)
   
   # Statisztika címe
   header = sorok[0].split(";")[0].strip() 
@@ -161,6 +159,67 @@ def pontDiagram(header, uzletAdatok):
     plt.grid(True)
     plt.show()
 
+#***************************
+#*          Menü           *
+#***************************
+
+def logoKirajzolas():
+  print("/==========================================\\")
+  print("|     ::::::::  :::::::::  ::::::::::      |")
+  print("|     :+:    :+: :+:    :+: :+:            |")
+  print("|     +:+        +:+    +:+ +:+            |")
+  print("|     :#:        +#+    +:+ +#++:++#       |")
+  print("|     +#+   +#+# +#+    +#+ +#+            |")
+  print("|     #+#    #+# #+#    #+# #+#            |")
+  print("|     ########  #########  ##########      |")
+  print("|                                          |")
+  print("|        Programozás alapismeretek         |")
+  print("|             Projektfeladat               |")
+  print("|                                          |")
+  print("|         Madaras András - IDDLNU          |")
+  print("\\==========================================/")
+
+def menuKirajzolas(adatok):
+  index = 1;
+  for opcio in adatok:
+    print(f"[{index}] {opcio[0]}")
+    index += 1
+
+  print("[q] Kilépés")
+
+def felhasznaloiBemenet(valasztasiLehetosegSzama):
+  while True:
+    bemenet = input().strip()
+    
+    # Kilépés
+    if bemenet.lower() == "q":
+      return "q"
+
+    # Bemenet számmá alakítása
+    if bemenet.isnumeric():
+      bemenetSzam = int(bemenet)
+      if bemenetSzam >= 1 and bemenetSzam <= 20:
+        return bemenetSzam - 1
+    
+    print(f"Kérem írjon be egy számot 1 és {valasztasiLehetosegSzama} között, illetve 'q'-t a kilépéshez.")
+
+
+def menu(header, adatok):
+  print("--------------------------------------------------------------------")
+  print(header)
+  print("--------------------------------------------------------------------")
+  
+  menuKirajzolas(adatok)
+
+  # Input Loop
+  while (valasztas := felhasznaloiBemenet(len(adatok))) != "q":
+    print(adatok[valasztas][0], "diagrammok megjelenítése.")
+    vonalDiagram(header, adatok[valasztas])
+    pontDiagram(header, adatok[valasztas])
+
+
+
+
 
 #***************************
 #*          Main           *
@@ -168,7 +227,10 @@ def pontDiagram(header, uzletAdatok):
 
 
 def main():
+  logoKirajzolas()
+  
   adatFajl = adatFajlBeolvasas(adatFajlUtvonal)
+  
   while adatFajl is None:
     adatFajl = abszolutUtvonal()
 
@@ -176,10 +238,7 @@ def main():
 
   header, adatok = adatBetoltes(adatFajl)
 
-  vonalDiagram(header, adatok[1])
-  pontDiagram(header, adatok[1])
-
-
+  menu(header, adatok)
 
 
 if __name__ == "__main__":
