@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import statistics
 
 adatFajlUtvonal = "data.csv"
 
@@ -135,15 +136,28 @@ def vonalDiagram(header, uzletAdatok):
 def pontDiagram(header, uzletAdatok):
     uzlettipus, x, y = uzletAdatok
 
+    # Lineáris regresszió
+    meredekseg, tengelymetszet = statistics.linear_regression(x, y)
+
+    regressziosErtekek = []
+
+    for ev in x:
+      ertek = meredekseg * ev + tengelymetszet
+      regressziosErtekek.append(ertek)
+
+    # Diagram rajzolása
     plt.figure(figsize=(12, 6))
 
-    plt.scatter(x, y)
+    plt.scatter(x, y, color="blue", label="Mért adatok") # A label attribútum a jelmagyarázathoz.
+
+    plt.plot(x, regressziosErtekek, color="red", label="Lineáris regresszió")
 
     plt.title(header + "\n" + uzlettipus)
 
     plt.xlabel("Év")
     plt.ylabel("Forgalom (millió Ft)")
 
+    plt.legend() # jelmagyarázat kirajzolás
     plt.grid(True)
     plt.show()
 
@@ -162,7 +176,9 @@ def main():
 
   header, adatok = adatBetoltes(adatFajl)
 
-  pontDiagram(header, adatok[14])
+  vonalDiagram(header, adatok[1])
+  pontDiagram(header, adatok[1])
+
 
 
 
