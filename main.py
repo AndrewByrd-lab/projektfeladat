@@ -99,13 +99,13 @@ def adatokFeldolgozasa(adatSorok, evszamTuple):
     meresTuple = tuple(meresLista)
 
     # Adatszerkezetek létrehozása
-    uzletAdatok = (
+    osszesAdat = (
       uzlettipus,
       evszamTuple,
       meresTuple
     )
 
-    adatok.append(uzletAdatok)
+    adatok.append(osszesAdat)
 
   return tuple(adatok)
 
@@ -115,23 +115,20 @@ def adatokFeldolgozasa(adatSorok, evszamTuple):
 #***************************
 
 
-def vonalDiagram(header, uzletAdatok):
+def vonalDiagram(ax, uzletAdatok):
     uzlettipus, x, y = uzletAdatok
 
-    plt.figure(figsize=(12, 6))
+    ax.plot(x, y)
 
-    plt.plot(x, y)
+    ax.set_title("Vonaldiagram")
 
-    plt.title(header + "\n" + uzlettipus)
+    ax.set_xlabel("Év")
+    ax.set_ylabel("Forgalom (millió Ft)")
 
-    plt.xlabel("Év")
-    plt.ylabel("Forgalom (millió Ft)")
-
-    plt.grid(True)
-    plt.show()
+    ax.grid(True)
 
 
-def pontDiagram(header, uzletAdatok):  
+def pontDiagram(ax, uzletAdatok):  
     uzlettipus, x, y = uzletAdatok
 
     # A hiányzó adatokat None értékkel helyettesítettem az adatokFeldolgozasa() függvényben.
@@ -148,21 +145,18 @@ def pontDiagram(header, uzletAdatok):
       ertek = meredekseg * ev + tengelymetszet
       regressziosErtekek.append(ertek)
 
-    # Diagram rajzolása
-    plt.figure(figsize=(12, 6))
+    # Diagram kirajzolása
+    ax.scatter(x, y, color="blue", label="Mért adatok") # A label attribútum a jelmagyarázathoz.
 
-    plt.scatter(x, y, color="blue", label="Mért adatok") # A label attribútum a jelmagyarázathoz.
+    ax.plot(x, regressziosErtekek, color="red", label="Lineáris regresszió")
 
-    plt.plot(x, regressziosErtekek, color="red", label="Lineáris regresszió")
+    ax.set_title("Pontdiagram és lineáris regresszió")
 
-    plt.title(header + "\n" + uzlettipus)
+    ax.set_xlabel("Év")
+    ax.set_ylabel("Forgalom (millió Ft)")
 
-    plt.xlabel("Év")
-    plt.ylabel("Forgalom (millió Ft)")
-
-    plt.legend() # jelmagyarázat kirajzolás
-    plt.grid(True)
-    plt.show()
+    ax.legend() # jelmagyarázat kirajzolás
+    ax.grid(True)
 
 
 def hianyzoAdatokSzurese(x, y):
@@ -175,6 +169,22 @@ def hianyzoAdatokSzurese(x, y):
       yLista.append(y[i])
 
   return tuple(xLista), tuple(yLista)
+
+def diagramokMegjelenitese(header, uzletAdatok):
+  uzlettipus = uzletAdatok[0]
+
+  # Wrapper a két diagramhoz
+  fig, axes = plt.subplots(1, 2, figsize=(16, 7))
+
+  fig.suptitle(header + "\n" + uzlettipus)
+
+  # Diagramok kirajzolasa
+  vonalDiagram(axes[0], uzletAdatok)
+  pontDiagram(axes[1], uzletAdatok)
+
+  plt.tight_layout()
+
+  plt.show()
 
 
 #***************************
@@ -197,9 +207,9 @@ def logoKirajzolas():
   print("|         Madaras András - IDDLNU          |")
   print("\\==========================================/")
 
-def menuKirajzolas(adatok):
+def menuKirajzolas(osszesAdat):
   index = 1;
-  for opcio in adatok:
+  for opcio in osszesAdat:
     print(f"[{index}] {opcio[0]}")
     index += 1
 
@@ -213,7 +223,7 @@ def felhasznaloiBemenet(valasztasiLehetosegSzama):
     if bemenet.lower() == "q":
       return "q"
 
-    # Bemenet számmá alakítása
+    # Bemenet számmá alakítása és ellenőrzése
     if bemenet.isnumeric():
       bemenetSzam = int(bemenet)
       if bemenetSzam >= 1 and bemenetSzam <= 20:
@@ -222,20 +232,17 @@ def felhasznaloiBemenet(valasztasiLehetosegSzama):
     print(f"Kérem írjon be egy számot 1 és {valasztasiLehetosegSzama} között, illetve 'q'-t a kilépéshez.")
 
 
-def menu(header, adatok):
+def menu(header, osszesAdat):
   print("--------------------------------------------------------------------")
   print(header)
   print("--------------------------------------------------------------------")
   
-  menuKirajzolas(adatok)
+  menuKirajzolas(osszesAdat)
 
   # Input Loop
-  while (valasztas := felhasznaloiBemenet(len(adatok))) != "q":
-    print(adatok[valasztas][0], "diagrammok megjelenítése.")
-    vonalDiagram(header, adatok[valasztas])
-    pontDiagram(header, adatok[valasztas])
-
-
+  while (valasztas := felhasznaloiBemenet(len(osszesAdat))) != "q":
+    print(osszesAdat[valasztas][0], "diagrammok megjelenítése.")
+    diagramokMegjelenitese(header, osszesAdat[valasztas])
 
 
 
