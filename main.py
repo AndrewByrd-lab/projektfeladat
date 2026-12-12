@@ -11,7 +11,7 @@ adatFajlUtvonal = "data.csv"
 
 def adatFajlBeolvasas(utvonal):
   print("Forrásfájl beolvasása...")
-  try: 
+  try:  
     return open(utvonal, "r", encoding="cp1250")
   except FileNotFoundError: # Fájl nem található hiba kezelése.
     print("A fájl nem található.")
@@ -25,14 +25,17 @@ def abszolutUtvonal():
   print("Kérem adja meg a file abszolút útvonalát.")
   print("Kilépéshez írja be, hogy 'q'.")
   print("Példa: C:\\Projektfeladatok\\Madaras_Andras-IDDLNU\\data.csv")
+
   utvonal = input()
-  if utvonal == "q": # Forced kilépés.
+  utvonal = utvonal.strip()
+
+  if utvonal.lower() == "q": # Forced kilépés.
     exit(-1)
   
   if utvonal[-4:] != ".csv": # Ha csak a tartalmazó mappa útvonalát adja meg a user, akkor a progi hozzáteszi a fájl nevét.
     utvonal += "data.csv" 
 
-  adatFajlBeolvasas(utvonal)
+  return adatFajlBeolvasas(utvonal)
 
 
 #***********************
