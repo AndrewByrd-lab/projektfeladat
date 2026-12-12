@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import statistics
 
-adatFajlUtvonal = "data.csv"
+adatFajlUtvonal = "dataaa.csv"
 
 
 #**********************
@@ -229,7 +229,7 @@ def felhasznaloiBemenet(valasztasiLehetosegSzama):
     # Bemenet számmá alakítása és ellenőrzése
     if bemenet.isnumeric():
       bemenetSzam = int(bemenet)
-      if bemenetSzam >= 1 and bemenetSzam <= 20:
+      if bemenetSzam >= 1 and bemenetSzam <= valasztasiLehetosegSzama:
         return bemenetSzam - 1
     
     print(f"Kérem írjon be egy számot 1 és {valasztasiLehetosegSzama} között, illetve 'q'-t a kilépéshez.")
